@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script type="text/javascript">
+        // Media Bar Plugin Auto-Injector for Emby
+        (function() {
+            'use strict';
+            
+            // Only run on the main web client pages
+            if (window.self !== window.top) {
+                return; // Don't run in iframes
+            }
+
+            // Wait for Emby's page manager to be available
+            function waitForEmby() {
+                if (!window.Emby || !window.Emby.Page) {
+                    setTimeout(waitForEmby, 100);
+                    return;
+                }
+                
+                initMediaBar();
+            }
+
+            function initMediaBar() {
+                // Check if already loaded
+                if (window.mediaBarLoaded) {
+                    return;
+                }
+                window.mediaBarLoaded = true;
+
+                // Get plugin configuration
+                fetch('/emby/Plugins/MediaBar/Configuration')
+                    .then(function(response) {
+                        if (response.ok) {
+                            return response.json();
+                        }
+                        throw new Error('Config not available');
+                    })
+                    .then(function(config) {
+                        if (config.Enabled === 'Disabled' || config.Enabled === 0) {
+                            console.log('Media Bar is disabled in configuration');
+                            return;
+                        }
+                        
+                        loadMediaBarAssets();
+                    })
+                    .catch(function(err) {
+                        console.log('Media Bar: Using default config (enabled)');
+                        loadMediaBarAssets();
+                    });
+            }
+
+            function loadMediaBarAssets() {
+                // Load CSS
+                var cssLink = document.createElement('link');
+                cssLink.rel = 'stylesheet';
+                cssLink.type = 'text/css';
+                cssLink.href = '/emby/web/ConfigurationPage?name=MediaBarCSS';
+                cssLink.id = 'mediabar-css';
+                document.head.appendChild(cssLink);
+
+                // Load JavaScript
+                var script = document.createElement('script');
+                script.type = 'text/javascript';
+                script.src = '/emby/web/ConfigurationPage?name=MediaBarJS';
+                script.id = 'mediabar-js';
+                script.onload = function() {
+                    console.log('Media Bar plugin loaded successfully');
+                };
+                script.onerror = function() {
+                    console.error('Failed to load Media Bar JavaScript');
+                };
+                document.head.appendChild(script);
+
+                // Create container for the media bar
+                createMediaBarContainer();
+            }
+
+            function createMediaBarContainer() {
+                // Wait for the home sections container to exist
+                function checkForHomeContainer() {
+                    var homeContainer = document.querySelector('.homeSectionsContainer, .homeSections');
+                    
+                    if (homeContainer && !document.getElementById('slides-container')) {
+                        var slidesContainer = document.createElement('div');
+                        slidesContainer.id = 'slides-container';
+                        
+                        // Insert before the home sections
+                        homeContainer.parentNode.insertBefore(slidesContainer, homeContainer);
+                        console.log('Media Bar container created');
+                    } else if (!homeContainer) {
+                        // Check again in a moment
+                        setTimeout(checkForHomeContainer, 500);
+                    }
+                }
+                
+                // Start checking for home container
+                checkForHomeContainer();
+                
+                // Also watch for page navigation
+                if (window.Emby && window.Emby.Page) {
+                    document.addEventListener('viewshow', function() {
+                        checkForHomeContainer();
+                    });
+                }
+            }
+
+            // Start initialization
+            waitForEmby();
+        })();
+    </script>
+</head>
+<body>
+    <!-- This page auto-injects the Media Bar into Emby -->
+</body>
+</html>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyVersion>1.0.0</AssemblyVersion>
+    <FileVersion>1.0.0</FileVersion>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="MediaBrowser.Common">
+      <HintPath>references\MediaBrowser.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="MediaBrowser.Controller">
+      <HintPath>references\MediaBrowser.Controller.dll</HintPath>
+    </Reference>
+    <Reference Include="MediaBrowser.Model">
+      <HintPath>references\MediaBrowser.Model.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Configuration HTML page -->
+    <EmbeddedResource Include="Configuration\config.html" />
+    
+    <!-- JavaScript slideshow file -->
+    <EmbeddedResource Include="slideshowpure.js" />
+    
+    <!-- CSS stylesheet -->
+    <EmbeddedResource Include="slideshowpure.css" />
+    
+    <!-- Injector HTML file (NEW) -->
+    <EmbeddedResource Include="injector.html" />
+  </ItemGroup>
+
+</Project>
